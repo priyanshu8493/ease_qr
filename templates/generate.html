@@ -29,5 +29,23 @@
         </ul>
     </div>
 </div>
+
+{% if last_name %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const nameToSpeak = "Person {{ last_name }} scanned and filled successfully";
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(nameToSpeak);
+            utterance.rate = 1; // normal speed
+            utterance.pitch = 1; // normal pitch
+            utterance.lang = "en-IN"; // Indian English accent
+            speechSynthesis.speak(utterance);
+        } else {
+            console.warn("Speech synthesis not supported in this browser.");
+        }
+    });
+</script>
+{% endif %}
+
 </body>
 </html>
