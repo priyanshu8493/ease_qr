@@ -6,12 +6,114 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
-    <form method="post" class="bg-gray-800 p-6 rounded-lg shadow-md w-80">
+    <div id="permissionRequest" class="bg-gray-800 p-6 rounded-lg shadow-md w-80 text-center">
+        <h2 class="text-xl font-semibold mb-4">Frictionless Check-In</h2>
+        <p class="mb-4">To automatically fill your details, we need your permission to access your contact information.</p>
+        <button id="grantPermission" class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 rounded">
+            Grant Permission
+        </button>
+        <p class="mt-4 text-sm text-gray-400">Your data will only be used for this check-in process</p>
+    </div>
+
+    <form method="post" class="bg-gray-800 p-6 rounded-lg shadow-md w-80 hidden" id="qrForm">
         {% csrf_token %}
         <h2 class="text-xl font-semibold mb-4">Enter your details</h2>
-        <input type="text" name="name" placeholder="Name" class="w-full p-2 rounded mb-3 text-black" required>
-        <input type="text" name="contact" placeholder="Contact Number" class="w-full p-2 rounded mb-3 text-black" required>
-        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 rounded">Submit</button>
+        <input type="text" name="name" id="nameField" placeholder="Name" 
+               class="w-full p-2 rounded mb-3 text-black" required
+               autocomplete="name">
+        <input type="email" name="contact" id="contactField" placeholder="Email" 
+               class="w-full p-2 rounded mb-3 text-black" required
+               autocomplete="email">
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold py-2 rounded">
+            Submit
+        </button>
     </form>
+
+    <div id="processing" class="bg-gray-800 p-6 rounded-lg shadow-md w-80 text-center hidden">
+        <h2 class="text-xl font-semibold mb-4">Processing Your Information</h2>
+        <div class="flex justify-center mb-4">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500"></div>
+        </div>
+        <p>We're automatically retrieving your details...</p>
+    </div>
+
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if we're on a secure context and Contacts API is available
+    const isSecure = window.location.protocol === 'https:';
+    const contactsAvailable = 'contacts' in navigator && 'select' in navigator.contacts;
+    
+    if (isSecure && contactsAvailable) {
+        // Automatically request contacts (will show permission dialog)
+        requestContacts();
+    } else if (isSecure) {
+        // HTTPS but no Contacts API - try enhanced autofill
+        attemptAutoFill();
+    } else {
+        // HTTP - show manual form
+        showManualForm();
+    }
+    
+    function requestContacts() {
+        navigator.contacts.select(['name', 'email', 'tel'], {multiple: false})
+            .then(contacts => {
+                if (contacts && contacts.length > 0) {
+                    const contact = contacts[0];
+                    const name = contact.name && contact.name[0] || '';
+                    const email = contact.email && contact.email[0] || '';
+                    const phone = contact.tel && contact.tel[0] || '';
+                    
+                    // Submit the form automatically
+                    submitForm(name, email || phone);
+                } else {
+                    // No contact selected, fall back to manual form
+                    showManualForm();
+                }
+            })
+            .catch(error => {
+                console.error('Error accessing contacts:', error);
+                showManualForm();
+            });
+    }
+    
+    function submitForm(name, contact) {
+        // Create a hidden form and submit it
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '';
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+        
+        const nameInput = document.createElement('input');
+        nameInput.type = 'hidden';
+        nameInput.name = 'name';
+        nameInput.value = name;
+        form.appendChild(nameInput);
+        
+        const contactInput = document.createElement('input');
+        contactInput.type = 'hidden';
+        contactInput.name = 'contact';
+        contactInput.value = contact;
+        form.appendChild(contactInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+    
+    function attemptAutoFill() {
+        // Enhanced autofill logic
+        // ...
+    }
+    
+    function showManualForm() {
+        // Show the manual form
+        document.getElementById('manualForm').classList.remove('hidden');
+    }
+});
+</script>
 </body>
 </html>

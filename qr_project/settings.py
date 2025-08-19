@@ -25,7 +25,9 @@ SECRET_KEY = 'django-insecure-!xs!#&aq%@%cydrt75de1(6j@#(wz_uz96&!ggjg73=oj^t&u9
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['192.168.0.100', 'localhost', '127.0.0.1']
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SITE_BASE_URL = 'https://192.168.0.100:8000'
 
 
 # Application definition
@@ -38,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'core_app',
+    'sslserver',
 ]
 
 
@@ -124,4 +127,4 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-SITE_BASE_URL = "http://192.168.0.102:8000"
+SITE_BASE_URL = "http://192.168.0.100:8000"

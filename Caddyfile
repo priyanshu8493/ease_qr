@@ -1,0 +1,11 @@
+# Replace 192.168.1.100 with your computer's local IP address
+https://192.168.1.100:8443 {
+    reverse_proxy 127.0.0.1:8000
+    tls internal
+}
+
+# Also allow localhost access
+https://localhost:8443 {
+    reverse_proxy 127.0.0.1:8000
+    tls internal
+}
